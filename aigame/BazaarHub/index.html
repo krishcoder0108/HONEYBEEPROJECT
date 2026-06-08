@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NAVGURUKUL HUB — Buy & Sell Anything</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <!-- ████ NAVBAR ████ -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <button class="back-btn" id="backBtn" onclick="goBack()" style="display:none;">
+        ← Back
+      </button>
+      <div class="logo" onclick="goHome()">NAVGURUKUL<span>HUB</span></div>
+      <div class="nav-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="globalSearch" placeholder="Search products, services..." oninput="handleGlobalSearch()">
+      </div>
+      <div class="nav-actions" id="navActions">
+        <button class="btn btn-outline" onclick="openAuthModal('login')">Login</button>
+        <button class="btn btn-primary" onclick="openAuthModal('register')">Register</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ████ PAGE: HOME ████ -->
+  <div id="page-home" class="page active">
+    <section class="hero">
+      <h1>Buy & Sell <em>Anything</em><br>Near You</h1>
+      <p>India's fastest growing marketplace for products & services</p>
+      <div class="hero-search">
+        <input type="text" id="heroSearch" placeholder="Search for mobiles, cars, furniture...">
+        <button onclick="doHeroSearch()">Search</button>
+      </div>
+      <div class="hero-tags">
+        <span class="hero-tag" onclick="filterByCategory('Electronics')">📱 Electronics</span>
+        <span class="hero-tag" onclick="filterByCategory('Vehicles')">🚗 Vehicles</span>
+        <span class="hero-tag" onclick="filterByCategory('Furniture')">🛋️ Furniture</span>
+        <span class="hero-tag" onclick="filterByCategory('Jobs')">💼 Jobs</span>
+        <span class="hero-tag" onclick="filterByCategory('Real Estate')">🏠 Real Estate</span>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <div class="container section">
+      <div class="section-header">
+        <h2 class="section-title">Browse Categories</h2>
+        <span class="section-link" onclick="showAllCategories()">View all →</span>
+      </div>
+      <div class="cat-grid" id="homeCatGrid"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Cities -->
+    <div class="container section">
+      <div class="section-header">
+        <h2 class="section-title">Browse by City</h2>
+      </div>
+      <div class="city-chips" id="homeCityChips"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Recent Listings -->
+    <div class="container section">
+      <div class="section-header">
+        <h2 class="section-title">Recent Listings</h2>
+        <span class="section-link" onclick="showListingsPage()">See all →</span>
+      </div>
+      <div id="homeListingsGrid" class="listing-grid"></div>
+    </div>
+  </div>
+
+  <!-- ████ PAGE: LISTINGS ████ -->
+  <div id="page-listings" class="page">
+    <div class="page-header">
+      <div class="container">
+        <h1 id="listingsPageTitle">All Listings</h1>
+        <p id="listingsPageSub">Find great deals near you</p>
+      </div>
+    </div>
+    <div class="filters-bar" id="filtersBar">
+      <select class="filter-select" id="filterCat" onchange="applyFilters()">
+        <option value="">All Categories</option>
+      </select>
+      <select class="filter-select" id="filterCity" onchange="applyFilters()">
+        <option value="">All Cities</option>
+      </select>
+      <select class="filter-select" id="filterType" onchange="applyFilters()">
+        <option value="">Product & Service</option>
+        <option value="product">Product</option>
+        <option value="service">Service</option>
+      </select>
+      <select class="filter-select" id="filterSort" onchange="applyFilters()">
+        <option value="newest">Newest First</option>
+        <option value="price_asc">Price: Low to High</option>
+        <option value="price_desc">Price: High to Low</option>
+      </select>
+      <div id="activeFiltersDisplay"></div>
+    </div>
+    <div class="container section">
+      <div id="listingsPageGrid" class="listing-grid"></div>
+    </div>
+  </div>
+
+  <!-- ████ PAGE: CATEGORY ████ -->
+  <div id="page-category" class="page">
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <span onclick="goHome()">Home</span>
+          <span class="sep">›</span>
+          <span class="current" id="catPageTitle">Category</span>
+        </div>
+        <h1 id="catPageH1" style="margin-top:0.5rem;">Category Listings</h1>
+        <p id="catPageSub"></p>
+      </div>
+    </div>
+    <div class="container section">
+      <!-- Subcategories -->
+      <div id="subCatSection" style="margin-bottom:1.5rem;display:none;">
+        <div class="section-header">
+          <h2 class="section-title">Subcategories</h2>
+        </div>
+        <div class="city-chips" id="subCatChips"></div>
+      </div>
+      <div id="catListingsGrid" class="listing-grid"></div>
+    </div>
+  </div>
+
+  <!-- ████ PAGE: CITY ████ -->
+  <div id="page-city" class="page">
+    <div class="page-header">
+      <div class="container">
+        <div class="breadcrumb">
+          <span onclick="goHome()">Home</span>
+          <span class="sep">›</span>
+          <span class="current" id="cityPageTitle">City</span>
+        </div>
+        <h1 id="cityPageH1" style="margin-top:0.5rem;">City Listings</h1>
+        <p id="cityPageSub"></p>
+      </div>
+    </div>
+    <div class="container section">
+      <div style="margin-bottom:1.5rem;">
+        <div class="section-header">
+          <h2 class="section-title">Filter by Category</h2>
+        </div>
+        <div class="city-chips" id="cityFilterCats"></div>
+      </div>
+      <div id="cityListingsGrid" class="listing-grid"></div>
+    </div>
+  </div>
+
+  <!-- ████ PAGE: LISTING DETAIL ████ -->
+  <div id="page-detail" class="page">
+    <div class="container">
+      <div class="breadcrumb" id="detailBreadcrumb"></div>
+      <div class="listing-detail-layout" id="detailLayout"></div>
+    </div>
+  </div>
+
+  <!-- ████ PAGE: MY PROFILE ████ -->
+  <div id="page-profile" class="page">
+    <div class="page-header">
+      <div class="container">
+        <h1>My Profile</h1>
+        <p id="profileSub">Manage your listings and account</p>
+      </div>
+    </div>
+    <div class="container section">
+      <div style="display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;">
+        <button class="btn btn-primary btn-lg" onclick="openPostModal()">+ Post New Listing</button>
+        <button class="btn btn-ghost" onclick="logout()">Logout</button>
+      </div>
+      <h2 class="section-title" style="margin-bottom:1rem;">My Listings</h2>
+      <div id="myListingsContainer"></div>
+    </div>
+  </div>
+
+  <!-- ████ PAGE: SEARCH RESULTS ████ -->
+  <div id="page-search" class="page">
+    <div class="page-header">
+      <div class="container">
+        <h1 id="searchPageTitle">Search Results</h1>
+        <p id="searchPageSub"></p>
+      </div>
+    </div>
+    <div class="container section">
+      <div id="searchResultsGrid" class="listing-grid"></div>
+    </div>
+  </div>
+
+  <!-- ████ FAB ████ -->
+  <button class="add-listing-fab" onclick="fabClick()" id="fabBtn">
+    <span>+</span> Post Free Ad
+  </button>
+
+  <!-- ████ MODAL: AUTH ████ -->
+  <div class="modal-overlay" id="authModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Welcome to BazaarHub</h2>
+        <button class="modal-close" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Login</button>
+          <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+          <div id="loginAlert"></div>
+          <div class="form-group">
+            <label class="form-label">Email <span class="req">*</span></label>
+            <input type="text" class="form-input" id="loginEmail" placeholder="Email or User ID">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password <span class="req">*</span></label>
+            <input type="password" class="form-input" id="loginPassword" placeholder="••••••••">
+          </div>
+          <button class="btn btn-primary btn-lg" style="width:100%" onclick="doLogin()">Login</button>
+        </div>
+
+        <!-- Register Form -->
+        <div id="registerForm" style="display:none;">
+          <div id="registerAlert"></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name <span class="req">*</span></label>
+              <input type="text" class="form-input" id="regName" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone <span class="req">*</span></label>
+              <input type="tel" class="form-input" id="regPhone" placeholder="9876543210">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email <span class="req">*</span></label>
+            <input type="email" class="form-input" id="regEmail" placeholder="your@email.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password <span class="req">*</span></label>
+            <input type="password" class="form-input" id="regPassword" placeholder="Min 6 characters">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City <span class="req">*</span></label>
+              <input type="text" class="form-input" id="regCity" placeholder="Mumbai">
+            </div>
+            <div class="form-group">
+              <label class="form-label">State <span class="req">*</span></label>
+              <input type="text" class="form-input" id="regState" placeholder="Maharashtra">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" style="width:100%" onclick="doRegister()">Create Account</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ████ MODAL: POST LISTING ████ -->
+  <div class="modal-overlay" id="postModal">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <h2>Post New Listing</h2>
+        <button class="modal-close" onclick="closeModal('postModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="postAlert"></div>
+
+        <!-- Product or Service -->
+        <div class="form-group">
+          <label class="form-label">Type <span class="req">*</span></label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="listingType" value="product" checked>
+              📦 Product
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="listingType" value="service">
+              🛠️ Service
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Title / Name <span class="req">*</span></label>
+          <input type="text" class="form-input" id="postTitle" placeholder="e.g. iPhone 14 Pro Max 256GB">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description <span class="req">*</span></label>
+          <textarea class="form-textarea" id="postDesc" placeholder="Describe your product/service in detail..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category <span class="req">*</span></label>
+            <select class="form-select" id="postCategory" onchange="loadSubcategories()">
+              <option value="">Select Category</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subcategory</label>
+            <select class="form-select" id="postSubcategory">
+              <option value="">Select Subcategory</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Price (₹) <span class="req">*</span></label>
+            <input type="number" class="form-input" id="postPrice" placeholder="e.g. 5000">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price Type</label>
+            <select class="form-select" id="postPriceType">
+              <option value="fixed">Fixed</option>
+              <option value="negotiable">Negotiable</option>
+              <option value="free">Free</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Country <span class="req">*</span></label>
+            <select class="form-select" id="postCountry" onchange="loadStates()">
+              <option value="">Select Country</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">State <span class="req">*</span></label>
+            <select class="form-select" id="postState" onchange="loadCities()">
+              <option value="">Select State</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">City <span class="req">*</span></label>
+            <select class="form-select" id="postCity">
+              <option value="">Select City</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Area / Locality</label>
+            <input type="text" class="form-input" id="postArea" placeholder="e.g. Andheri West">
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg" style="width:100%;margin-top:0.5rem;" onclick="doPostListing()">
+          🚀 Post Listing
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ████ FOOTER ████ -->
+  <footer class="footer">
+    <p>© 2024 <strong>NAVGURUKUL HUB</strong> — Buy & Sell Anything, Anywhere in India</p>
+    <br><hr><br>
+    <p><b>MADE BY KRISH BEDMOSH</b></p>
+   </footer>
+
+  <!-- ████ SCRIPTS ████ -->
+  <script src="js/db.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+
+</html>
